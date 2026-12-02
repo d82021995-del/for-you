@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ты справишься!</title>
+<style>
+  body {
+    margin: 0;
+    background-color: #0b0b0c;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+    overflow: hidden;
+    font-family: 'Segoe UI', Arial, sans-serif;
+  }
+
+  .wrapper {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+  }
+
+  .heart {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    animation: pulse 2.2s infinite ease-in-out;
+  }
+
+  .row {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 10px;
+    line-height: 1.5;
+    white-space: nowrap;
+  }
+
+  .lobe {
+    display: flex;
+    justify-content: center;
+    gap: 10px;
+  }
+
+  .word {
+    opacity: 0;
+    transform: translateY(6px);
+    animation: fadeIn 1s ease forwards;
+  }
+
+  .c1 { color: #ff4d6d; font-size: 11px; font-weight: bold; }
+  .c2 { color: #ff758f; font-size: 12px; }
+  .c3 { color: #ff8fa3; font-size: 10.5px; font-style: italic; }
+  .c4 { color: #e01e37; font-size: 12.5px; font-weight: bold; }
+  .c5 { color: #ffccd5; font-size: 11px; }
+
+  @keyframes fadeIn {
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  @keyframes pulse {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.03); }
+  }
+</style>
+</head>
+<body>
+
+<div class="wrapper" id="wrapper">
+  <div class="heart" id="heart"></div>
+</div>
+
+<script>
+  const phrases = [
+    "Ты справишься", "Ты молодец", "Я в тебя верю", "Всё получится",
+    "Ты умница", "Я рядом", "Горжусь тобой", "Ты сильный человек",
+    "Не сдавайся", "Всё выйдет", "Ты заслуживаешь лучшего",
+    "Всё будет хорошо", "Ты чудо", "Шаг за шагом",
+    "Я с тобой", "Сил тебе"
+  ];
+
+  // Плавная дуга сверху и симметричное сужение снизу
+  const shape = [
+    "170-120",
+    "245-90",
+    "300-60",
+    "340-35",
+    "365-15",
+    "760-0",
+    "730-0",
+    "690-0",
+    "640-0",
+    "580-0",
+    "520-0",
+    "450-0",
+    "380-0",
+    "310-0",
+    "240-0",
+    "170-0",
+    "110-0",
+    "65-0"
+  ];
+
+  const heartContainer = document.getElementById("heart");
+  const wrapper = document.getElementById("wrapper");
+  const styles = ["c1", "c2", "c3", "c4", "c5"];
+  let delay = 0;
+
+  const ruler = document.createElement("span");
+  ruler.style.visibility = "hidden";
+  ruler.style.position = "absolute";
+  ruler.style.whiteSpace = "nowrap";
+  document.body.appendChild(ruler);
+
+  function fillToWidth(targetWidth) {
+    let html = "";
+    let currentWidth = 0;
+    let attempts = 0;
+
+    while (currentWidth < targetWidth && attempts < 40) {
+      attempts++;
+      const text = phrases[Math.floor(Math.random() * phrases.length)];
+      const cls = styles[Math.floor(Math.random() * styles.length)];
+
+      ruler.className = cls;
+      ruler.textContent = text;
+      const wordWidth = ruler.offsetWidth + 10;
+
+      // Если фраза слишком длинная для остатка строки, ищем покороче
+      if (currentWidth + wordWidth > targetWidth + 12) {
+        continue;
+      }
+
+      delay += 0.03;
+      html += `<span class="word ${cls}" style="animation-delay: ${delay.toFixed(2)}s">${text}</span>`;
+      currentWidth += wordWidth;
+      attempts = 0;
+    }
+    return html;
+  }
+
+  shape.forEach(function(line) {
+    const parts = line.split("-");
+    const width = Number(parts[0]);
+    const gap = Number(parts[1]);
+
+    const row = document.createElement("div");
+    row.className = "row";
+
+    if (gap > 0) {
+      row.innerHTML =
+        `<div class="lobe">${fillToWidth(width)}</div>` +
+        `<span style="display:inline-block; width:${gap}px"></span>` +
+        `<div class="lobe">${fillToWidth(width)}</div>`;
+    } else {
+      row.innerHTML = fillToWidth(width);
+    }
+
+    heartContainer.appendChild(row);
+  });
+
+  document.body.removeChild(ruler);
+
+  function fitToScreen() {
+    wrapper.style.transform = "scale(1)";
+    const heartWidth = heartContainer.scrollWidth;
+    const heartHeight = heartContainer.scrollHeight;
+    const screenWidth = window.innerWidth * 0.92;
+    const screenHeight = window.innerHeight * 0.90;
+
+    const scale = Math.min(screenWidth / heartWidth, screenHeight / heartHeight, 1.3);
+    wrapper.style.transform = `scale(${scale})`;
+  }
+
+  window.addEventListener("load", fitToScreen);
+  window.addEventListener("resize", fitToScreen);
+  fitToScreen();
+</script>
+
+</body>
+</html>
