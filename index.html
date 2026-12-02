@@ -2,6 +2,7 @@
 <html lang="ru">
 <head>
 <meta charset="UTF-8">
+<meta name="robots" content="noindex, nofollow">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Ты справишься!</title>
 <style>
@@ -84,7 +85,6 @@
     "Я с тобой", "Сил тебе"
   ];
 
-  // Плавная дуга сверху и симметричное сужение снизу
   const shape = [
     "170-120",
     "245-90",
@@ -131,7 +131,6 @@
       ruler.textContent = text;
       const wordWidth = ruler.offsetWidth + 10;
 
-      // Если фраза слишком длинная для остатка строки, ищем покороче
       if (currentWidth + wordWidth > targetWidth + 12) {
         continue;
       }
